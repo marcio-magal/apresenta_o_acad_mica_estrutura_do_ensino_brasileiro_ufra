@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estrutura e Organização do Ensino Brasileiro - UFRA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fontes acadêmicas de alta legibilidade: Playfair Display e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* Paleta Oficial e Variáveis de Design (Inspirados na UFRA) */
+        :root {
+            --bg-academic: #faf8f5;        /* Off-white papel nobre */
+            --primary-green: #0f4c3a;      /* Verde Floresta oficial da UFRA */
+            --secondary-gold: #b45309;     /* Dourado heráldico acadêmico */
+            --text-dark: #1e293b;          /* Cinza grafite de alto contraste */
+            --text-muted: #475569;         /* Cinza suave para descrições */
+            --tile-bg: #f3f0e7;            /* Creme de contraste para cards */
+            --border-color: #e2dfd5;       /* Borda suave estilo papel acadêmico */
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #111827;     /* Fundo externo escuro para isolar a visualização */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Moldura de Projeção Responsiva e Proporcional (16:9) */
+        .presentation-container {
+            width: 100vw;
+            height: 56.25vw; /* Proporção exata 16:9 */
+            max-width: 1280px;
+            max-height: 720px;
+            background-color: var(--bg-academic);
+            color: var(--text-dark);
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Moldura Decorativa sutil interna (padrão de tese acadêmica) */
+        .presentation-container::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 1px solid var(--border-color);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            padding: 55px 75px 45px 75px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 2;
+        }
+
+        /* Cabeçalhos e Rodapés de Identidade Visual */
+        .academic-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--primary-green);
+            font-weight: 700;
+            border-bottom: 1.5px solid var(--primary-green);
+            padding-bottom: 8px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .academic-header .right-info {
+            color: var(--secondary-gold);
+        }
+
+        .academic-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .academic-footer .page-number {
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        /* Tipografia de Prestígio */
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .slide-title {
+            font-size: 34px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slide-title::after {
+            content: "";
+            flex-grow: 1;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        p, li {
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        strong {
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        /* Estrutura de Layout de Slides */
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Slide de Capa */
+        .slide-cover {
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 55px 60px;
+        }
+
+        .ufra-seal {
+            max-height: 120px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .title-layout-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            gap: 15px;
+        }
+
+        .title-layout-main h1 {
+            font-size: 38px;
+            line-height: 1.2;
+            max-width: 950px;
+            color: var(--primary-green);
+        }
+
+        .title-layout-main .objective-box {
+            background-color: var(--tile-bg);
+            border-left: 4px solid var(--secondary-gold);
+            padding: 15px 25px;
+            max-width: 850px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .title-layout-main .objective-box p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .discentes-bar {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .discentes-bar span {
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+
+        /* Organização de colunas sem imagens */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .three-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        /* Cartões de Conteúdo Clássico */
+        .academic-card {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px 28px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            border-top: 4px solid var(--primary-green);
+        }
+
+        .academic-card.highlight {
+            border-top-color: var(--secondary-gold);
+            background-color: var(--tile-bg);
+        }
+
+        .academic-card h3 {
+            font-size: 20px;
+            color: var(--primary-green);
+            margin-bottom: 2px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .academic-card p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Bloco de Citação ou Destaque Principal */
+        .academic-quote {
+            background-color: var(--tile-bg);
+            border-left: 5px solid var(--secondary-gold);
+            padding: 20px 30px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .academic-quote p {
+            font-size: 16px;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* Listas Tipográficas com Ícones Decorativos */
+        .topic-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .topic-list li {
+            position: relative;
+            padding-left: 30px;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .topic-list li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--secondary-gold);
+            font-size: 18px;
+        }
+
+        /* Bloco Especial de Foco */
+        .focus-block {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .focus-title {
+            font-size: 23px;
+            color: var(--secondary-gold);
+            border-bottom: 2px dashed var(--border-color);
+            padding-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Controles de Navegação Seguros e Sem Obstrução */
+        .nav-controls {
+            position: absolute;
+            bottom: 35px;
+            right: 75px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn:hover {
+            background-color: #0b3d2e;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .slide-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* Estilo Exclusivo do Slide de Agradecimento (Capa Reversa) */
+        .thanks-slide {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+
+        .thanks-slide::before {
+            border-color: rgba(255,255,255,0.15) !important;
+        }
+
+        .thanks-slide h1, .thanks-slide p, .thanks-slide span {
+            color: var(--white) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container" id="presentation">
+        <div class="slides-wrapper">
+
+            <!-- SLIDE 1 -->
+            <div class="slide slide-cover active" id="slide1">
+                <div class="academic-header">
+                    <span>Universidade Federal Rural da Amazônia</span>
+                    <span class="right-info">ESTRUTURA E FUNCIONAMENTO DA EDUCAÇÃO BRASILEIRA</span>
+                </div>
+                
+                <div class="title-layout-main">
+                    <!-- Logo Oficial UFRA via ImgBB -->
+                    <img class="ufra-seal" alt="Logo Oficial da Universidade Federal Rural da Amazônia" src="https://i.ibb.co/B9Jry42/Logo-Ufra2.png">
+                    <h1>Estrutura e organização do ensino brasileiro: aspectos legais e organizacionais</h1>
+                    
+                    <div class="objective-box">
+                        <p><strong>Objetivo:</strong> Apresentar a estrutura da máquina pública educacional (legislação e administração) e os diferentes níveis e modalidades de ensino.</p>
+                    </div>
+                </div>
+                
+                <div class="discentes-bar">
+                    Discentes: <span>Antonio Márcio</span> • <span>Bruna Nayade</span> • <span>Geiza Tainara</span> • <span>Kamile Vitória</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 2 -->
+            <div class="slide" id="slide2">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Capítulo 1</span>
+                </div>
+                
+                <h2 class="slide-title">A Estrutura e suas Relações</h2>
+                
+                <div class="content-area">
+                    <p style="font-size: 20px; font-weight: 500; color: var(--primary-green); margin-bottom: 20px;">A estrutura do ensino: federal, estadual e municipal</p>
+                    <div class="two-column">
+                        <div class="academic-card">
+                            <h3>O "sistema" vai além das escolas</h3>
+                            <p>Integra leis, normas e instituições de forma articulada.</p>
+                        </div>
+                        
+                        <div class="academic-card highlight">
+                            <h3>Relações entre sistema e sociedade</h3>
+                            <p>O ensino sofre grande influência dos sistemas político e econômico, especialmente quando envolve o repasse de recursos financeiros.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="academic-quote">
+                        <p><strong>Formas de organização dos sistemas:</strong> Podem focar na adaptação (funcionalista) ou na mudança (dialética), sempre refletindo uma intencionalidade política.</p>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">02</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 3 -->
+            <div class="slide" id="slide3">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">LDB/1996</span>
+                </div>
+                
+                <h2 class="slide-title">Princípios da organização (LDB/1996)</h2>
+                
+                <div class="content-area">
+                    <div class="two-column" style="grid-template-columns: 1.1fr 0.9fr;">
+                        <div style="display: flex; flex-direction: column; justify-content: center; gap: 15px;">
+                            <ul class="topic-list">
+                                <li>União, estados, DF e municípios atuam em regime de colaboração.</li>
+                                <li>A organização garante o funcionamento do sistema educacional.</li>
+                                <li>Cada ente possui responsabilidades definidas.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="academic-card">
+                            <h3 style="color: var(--secondary-gold); font-size: 18px;"><i class="fa-solid fa-gears"></i> Organização administrativa</h3>
+                            <p style="font-size: 14px; margin-top: 5px; line-height: 1.6; color: var(--text-dark);">
+                                • <strong>MEC:</strong> coordena as políticas nacionais.<br>
+                                • <strong>Secretarias estaduais:</strong> administram as redes estaduais.<br>
+                                • <strong>Secretarias municipais:</strong> administram as redes municipais.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">03</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 4 -->
+            <div class="slide" id="slide4">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Esfera Federal</span>
+                </div>
+                
+                <h2 class="slide-title">Sistema Nacional de Educação</h2>
+                
+                <div class="content-area">
+                    <div class="two-column">
+                        <div class="academic-card">
+                            <h3>Busca integrar os sistemas de ensino</h3>
+                            <p>Promove cooperação entre os entes federativos.</p>
+                        </div>
+                        
+                        <div class="academic-card highlight">
+                            <h3>Sistema Federal</h3>
+                            <p style="margin-bottom: 4px;">• Organizado pela União.</p>
+                            <p style="margin-bottom: 4px;">• Coordena universidades e institutos federais.</p>
+                            <p>• Define diretrizes gerais da educação.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">04</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 5 -->
+            <div class="slide" id="slide5">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Esferas Locais</span>
+                </div>
+                
+                <h2 class="slide-title">As Esferas Locais</h2>
+                
+                <div class="content-area">
+                    <div class="two-column">
+                        <div class="academic-card">
+                            <h3>Sistema Estaduais</h3>
+                            <p style="margin-bottom: 8px;">• Prioriza o Ensino Médio.</p>
+                            <p>• Também atua no Ensino Fundamental em colaboração com os municípios.</p>
+                        </div>
+                        
+                        <div class="academic-card highlight">
+                            <h3>Sistema municipal de ensino</h3>
+                            <p style="margin-bottom: 8px;">• Prioriza a Educação Infantil e os anos iniciais do Ensino Fundamental.</p>
+                            <p>• Atua em parceria com os estados.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">05</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 6 -->
+            <div class="slide" id="slide6">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Níveis de Ensino</span>
+                </div>
+                
+                <h2 class="slide-title">A Base da Educação</h2>
+                
+                <div class="content-area">
+                    <div class="focus-block">
+                        <div class="focus-title">IV Níveis e modalidades de educação e de ensino</div>
+                        <p style="font-size: 18px; line-height: 1.5; color: var(--primary-green); font-weight: 500;">
+                            A legislação educacional, organizada principalmente pela LDB (Lei nº 9.394/1996), estrutura a educação escolar em dois grandes níveis: a Educação Básica e a Educação Superior.
+                        </p>
+                        
+                        <div class="academic-card">
+                            <h3 style="font-size: 17px; color: var(--secondary-gold);">Educação básica</h3>
+                            <p style="font-size: 14.5px; line-height: 1.5; color: var(--text-dark); margin-bottom: 8px;">
+                                A Educação Básica é a espinha dorsal do sistema, com a finalidade de desenvolver o educando, assegurando a formação comum indispensável para o exercício da cidadania e fornecendo meios para o trabalho e para estudos posteriores.
+                            </p>
+                            <p style="font-size: 13.5px; line-height: 1.5; color: var(--text-muted); font-style: italic; border-top: 1px dashed var(--border-color); padding-top: 8px;">
+                                As Diretrizes Curriculares Nacionais para a Educação Básica enfatizam que a escola deve ser um espaço que garanta a democratização do acesso, a inclusão e a permanência, com sucesso, de crianças, jovens e adultos na instituição educacional.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">06</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 7 -->
+            <div class="slide" id="slide7">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Educação Básica I</span>
+                </div>
+                
+                <h2 class="slide-title">As Primeiras Etapas da Educação Básica</h2>
+                
+                <div class="content-area">
+                    <div class="two-column">
+                        <div class="academic-card">
+                            <h3>Educação infantil</h3>
+                            <p style="font-size: 14px; line-height: 1.5;">
+                                Primeira etapa da educação básica, com finalidade de promover o desenvolvimento da criança até 5 anos em seus aspectos físico, psicológico, intelectual e social, complementando a ação da família e da comunidade. Dividida em creches (até 3 anos).
+                            </p>
+                        </div>
+                        
+                        <div class="academic-card highlight">
+                            <h3>Ensino fundamental</h3>
+                            <p style="font-size: 14px; line-height: 1.5;">
+                                Etapa obrigatória e gratuita, com duração de 9 anos, iniciando-se aos 6 anos. É um "direito público subjetivo".
+                            </p>
+                            <p style="font-size: 14px; line-height: 1.5; margin-top: 8px; font-weight: 500; color: var(--primary-green);">
+                                Objetiva a formação básica do cidadão, com foco no pleno desenvolvimento da leitura, escrita e cálculo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">07</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 8 -->
+            <div class="slide" id="slide8">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Educação Básica II</span>
+                </div>
+                
+                <h2 class="slide-title">Conclusão da Base e Ensino Superior</h2>
+                
+                <div class="content-area">
+                    <div class="two-column">
+                        <div class="academic-card">
+                            <h3>Ensino médio</h3>
+                            <p style="font-size: 13.5px; line-height: 1.45; margin-bottom: 6px;">
+                                Etapa final da educação básica, com duração mínima de 3 anos. É um nível de ensino historicamente complexo, pois vive o dilema entre ser preparatório para o vestibular e ser profissionalizante.
+                            </p>
+                            <p style="font-size: 12.5px; line-height: 1.45; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 6px;">
+                                A LDB/1996 estabelece que deve consolidar e aprofundar os conhecimentos adquiridos, preparar para o trabalho e a cidadania, e aprimorar o educando como pessoa humana, incluindo a formação ética e o desenvolvimento da autonomia intelectual.
+                            </p>
+                        </div>
+                        
+                        <div class="academic-card highlight">
+                            <h3>Educação superior</h3>
+                            <p style="font-size: 14px; line-height: 1.5;">
+                                Forma profissionais e estimula pesquisa e extensão. Organiza-se em universidades, centros universitários e faculdades (cursos de graduação, pós-graduação e extensão).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">08</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 9 -->
+            <div class="slide" id="slide9">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Modalidades I</span>
+                </div>
+                
+                <h2 class="slide-title">Adaptação do Ensino (Modalidades I)</h2>
+                
+                <div class="content-area">
+                    <div class="three-column">
+                        <div class="academic-card">
+                            <h3 style="font-size: 17px; color: var(--secondary-gold);">Modalidades de educação/ensino</h3>
+                            <p style="font-size: 13.5px; line-height: 1.45;">São os modos particulares de se exercer a educação dentro dos diferentes níveis.</p>
+                        </div>
+                        
+                        <div class="academic-card">
+                            <h3 style="font-size: 17px;">Educação de jovens e adultos</h3>
+                            <p style="font-size: 13.5px; line-height: 1.45;">Destinada àqueles que não tiveram acesso ao ensino fundamental ou médio na idade própria.</p>
+                        </div>
+                        
+                        <div class="academic-card highlight">
+                            <h3 style="font-size: 17px;">Educação profissional e tecnológica</h3>
+                            <p style="font-size: 13.5px; line-height: 1.45;">Pode ser articulada ao ensino médio (integrada ou concomitante) ou subsequente, preparando para o exercício de profissões técnicas.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">09</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 10 -->
+            <div class="slide" id="slide10">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Modalidades II</span>
+                </div>
+                
+                <h2 class="slide-title">Adaptação do Ensino (Modalidades II)</h2>
+                
+                <div class="content-area">
+                    <div class="focus-block" style="max-width: 900px;">
+                        <div class="academic-card highlight" style="padding: 30px; gap: 15px;">
+                            <h3 style="font-size: 24px; color: var(--primary-green); border-bottom: 2px solid var(--secondary-gold); padding-bottom: 8px;">
+                                Educação especial
+                            </h3>
+                            <p style="font-size: 17px; line-height: 1.5; color: var(--text-dark);">
+                                Voltada a educandos com deficiências, transtornos globais do desenvolvimento e altas habilidades.
+                            </p>
+                            <p style="font-size: 16px; line-height: 1.5; color: var(--primary-green); font-weight: 500; padding-left: 20px; border-left: 4px solid var(--primary-green);">
+                                A LDB determina que deve ser oferecida preferencialmente na rede regular de ensino, promovendo políticas de inclusão em todas as etapas educacionais.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">10</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 11 -->
+            <div class="slide" id="slide11">
+                <div class="academic-header">
+                    <span>Estrutura do Ensino Brasileiro</span>
+                    <span class="right-info">Conclusão</span>
+                </div>
+                
+                <h2 class="slide-title">Considerações Finais</h2>
+                
+                <div class="content-area">
+                    <div class="focus-block" style="max-width: 950px; gap: 20px;">
+                        <p style="font-size: 20px; line-height: 1.6; color: var(--primary-green); font-weight: 500;">
+                            A compreensão da máquina educacional pública e de suas esferas organizacionais é indispensável para a viabilização de um ensino articulado e integrado.
+                        </p>
+                        
+                        <div class="academic-card">
+                            <p style="font-size: 15.5px; line-height: 1.5; color: var(--text-muted);">
+                                As diretrizes da LDB e a cooperação entre União, estados e municípios estabelecem o alicerce pedagógico e de infraestrutura necessário para assegurar o direito fundamental de acesso, inclusão e permanência com qualidade social no cenário nacional.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="academic-footer">
+                    <span>Licenciatura • UFRA</span>
+                    <span class="page-number">11</span>
+                </div>
+            </div>
+
+            <!-- SLIDE 12 -->
+            <div class="slide slide-cover thanks-slide" id="slide12" style="background-color: var(--primary-green); color: var(--white); justify-content: space-between;">
+                <div class="academic-header" style="border-bottom: 1.5px solid var(--secondary-gold);">
+                    <span style="color: var(--white);">Universidade Federal Rural da Amazônia</span>
+                    <span style="color: var(--secondary-gold);">Licenciatura</span>
+                </div>
+                
+                <div class="title-layout-main" style="gap: 15px;">
+                    <!-- Logo UFRA Branco -->
+                    <img class="ufra-seal" alt="Logo UFRA" style="filter: brightness(0) invert(1);" src="https://i.ibb.co/B9Jry42/Logo-Ufra2.png">
+                    <h1 style="color: var(--white); font-size: 48px; font-family: 'Playfair Display', serif;">Obrigado!</h1>
+                    <p style="color: var(--secondary-gold); font-size: 16px; letter-spacing: 1px; font-weight: 600; text-transform: uppercase;">Agradecemos a atenção de todos.</p>
+                    
+                    <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; font-size: 13px; color: rgba(255,255,255,0.7);">
+                        Estrutura e Funcionamento da Educação Brasileira • UFRA
+                    </div>
+                </div>
+                
+                <div class="academic-footer" style="border-top: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.5);">
+                    <span style="color: rgba(255,255,255,0.5);">ufra.edu.br</span>
+                    <span class="page-number" style="color: var(--secondary-gold);">12</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Controles Interativos de Navegação -->
+        <div class="nav-controls">
+            <span class="slide-counter"><span id="current-page">1</span> / 12</span>
+            <button class="nav-btn" id="prev-btn" disabled aria-label="Slide anterior"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="nav-btn" id="next-btn" aria-label="Próximo slide"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const currentPageSpan = document.getElementById('current-page');
+        let currentSlide = 0;
+
+        function updateSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            slides[index].classList.add('active');
+            currentSlide = index;
+            
+            currentPageSpan.textContent = String(currentSlide + 1).padStart(2, '0');
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) updateSlide(currentSlide - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < slides.length - 1) updateSlide(currentSlide + 1);
+        });
+
+        /* Navegação nativa via Teclado */
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'ArrowRight' || e.key === 'PageDown') && currentSlide < slides.length - 1) {
+                updateSlide(currentSlide + 1);
+            } else if ((e.key === 'ArrowLeft' || e.key === 'PageUp') && currentSlide > 0) {
+                updateSlide(currentSlide - 1);
+            }
+        });
+
+        /* Suporte a gestos touch (Swipe) para dispositivos móveis */
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const presentation = document.getElementById('presentation');
+
+        presentation.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        presentation.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchStartX - touchEndX > swipeThreshold) {
+                // Swipe para a esquerda (próximo slide)
+                if (currentSlide < slides.length - 1) updateSlide(currentSlide + 1);
+            } else if (touchEndX - touchStartX > swipeThreshold) {
+                // Swipe para a direita (slide anterior)
+                if (currentSlide > 0) updateSlide(currentSlide - 1);
+            }
+        }
+    </script>
+</body>
+</html>
